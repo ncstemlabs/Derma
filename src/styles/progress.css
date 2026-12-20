@@ -1,0 +1,916 @@
+.stat-strip {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 16px;
+  margin-bottom: 20px;
+}
+
+.stat-card {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  padding: 19px 20px;
+  border-radius: 22px;
+}
+
+.stat-card-top {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+}
+
+.stat-label {
+  font-size: 12.5px;
+  font-weight: 580;
+  line-height: 1.3;
+  color: var(--text-secondary);
+}
+
+.stat-value-row {
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+  margin-top: 2px;
+}
+
+.stat-value {
+  font-size: 33px;
+  font-weight: 660;
+  letter-spacing: -0.05em;
+  line-height: 1.05;
+  color: var(--text);
+  font-variant-numeric: tabular-nums;
+}
+
+.stat-unit {
+  font-size: 12.5px;
+  font-weight: 540;
+  color: var(--text-tertiary);
+}
+
+.stat-note {
+  font-size: 12px;
+  line-height: 1.45;
+  color: var(--text-tertiary);
+  margin-top: 1px;
+}
+
+.progress-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.45fr) minmax(0, 1fr);
+  gap: 20px;
+  align-items: stretch;
+  margin-bottom: 20px;
+}
+
+/* ---------- Consistency calendar ---------- */
+
+.calendar-card {
+  display: flex;
+  flex-direction: column;
+  padding: 26px 26px 24px;
+}
+
+.calendar-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.calendar-month {
+  font-size: 24px;
+  margin-top: 3px;
+}
+
+.calendar-nav {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex: none;
+}
+
+.calendar-summary {
+  font-size: 12.5px;
+  color: var(--text-secondary);
+  margin: 7px 0 18px;
+}
+
+.calendar-weekdays {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 6px;
+  margin-bottom: 6px;
+}
+
+.calendar-weekdays span {
+  text-align: center;
+  font-size: 10.5px;
+  font-weight: 680;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--text-tertiary);
+}
+
+.calendar-grid {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 6px;
+}
+
+.cal-day {
+  position: relative;
+  height: 52px;
+  border-radius: 15px;
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--text);
+  font: inherit;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  cursor: pointer;
+  transition: background-color 0.18s ease, border-color 0.18s ease, box-shadow 0.18s ease;
+}
+
+button.cal-day:hover {
+  background: var(--surface-soft);
+}
+
+.cal-day-number {
+  font-size: 13.5px;
+  font-weight: 570;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+}
+
+.cal-day-dots {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  height: 5px;
+}
+
+.cal-dot {
+  display: inline-block;
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  flex: none;
+}
+
+.cal-dot--am {
+  background: var(--accent);
+}
+
+.cal-dot--pm {
+  background: var(--sage-500);
+}
+
+.cal-day--blank,
+.cal-day--future {
+  cursor: default;
+}
+
+.cal-day--future .cal-day-number {
+  color: var(--text-tertiary);
+  opacity: 0.45;
+}
+
+button.cal-day.has-activity {
+  background: var(--sage-50);
+  border-color: var(--sage-100);
+}
+
+button.cal-day.has-activity .cal-day-number {
+  color: var(--sage-700);
+  font-weight: 650;
+}
+
+button.cal-day.both-done {
+  background: var(--sage-100);
+}
+
+button.cal-day.is-today {
+  border-color: var(--sage-400);
+}
+
+button.cal-day.is-selected {
+  background: var(--sage-100);
+  border-color: transparent;
+  box-shadow: 0 0 0 2px var(--surface), 0 0 0 4px var(--sage-600);
+  z-index: 1;
+}
+
+button.cal-day.is-selected .cal-day-number {
+  color: var(--text);
+  font-weight: 680;
+}
+
+.calendar-legend {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 14px;
+  margin-top: 14px;
+  font-size: 11.5px;
+  color: var(--text-secondary);
+}
+
+.legend-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.legend-item--grace {
+  margin-left: auto;
+  color: var(--text-tertiary);
+}
+
+.cal-detail {
+  margin-top: 18px;
+  padding: 16px 17px;
+  border-radius: 18px;
+  background: var(--surface-soft);
+  border: 1px solid var(--border);
+}
+
+.cal-detail-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.cal-detail-title {
+  font-size: 16px;
+  font-weight: 630;
+  letter-spacing: -0.022em;
+  line-height: 1.25;
+  margin-top: 3px;
+}
+
+.cal-detail-routines {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 9px;
+  margin-top: 12px;
+}
+
+.cal-detail-item {
+  flex: 1 1 180px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+  padding: 9px 10px;
+  border-radius: 13px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+}
+
+.cal-detail-item.is-done {
+  background: var(--sage-50);
+  border-color: var(--sage-100);
+}
+
+.cal-detail-icon {
+  width: 32px;
+  height: 32px;
+  border-radius: 10px;
+  display: grid;
+  place-items: center;
+  flex: none;
+}
+
+.cal-detail-icon--am {
+  background: var(--accent-soft);
+  color: var(--accent-strong);
+}
+
+.cal-detail-icon--pm {
+  background: var(--sage-100);
+  color: var(--sage-700);
+}
+
+.cal-detail-copy {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+}
+
+.cal-detail-copy strong {
+  font-size: 13px;
+  font-weight: 610;
+  letter-spacing: -0.005em;
+  color: var(--text);
+  line-height: 1.3;
+}
+
+.cal-detail-copy span {
+  font-size: 12px;
+  line-height: 1.35;
+  color: var(--text-secondary);
+}
+
+.cal-detail-check {
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: var(--sage-600);
+  color: var(--on-sage);
+  display: grid;
+  place-items: center;
+  flex: none;
+}
+
+.cal-detail-empty {
+  margin: 12px 0 0;
+  font-size: 12.5px;
+  line-height: 1.55;
+  color: var(--text-tertiary);
+}
+
+/* ---------- Streak milestones ---------- */
+
+.streak-milestones {
+  margin-top: 20px;
+  padding-top: 17px;
+  border-top: 1px solid var(--border);
+}
+
+.streak-milestones-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 14px;
+}
+
+.streak-milestones-head .field-label {
+  margin: 0;
+  font-size: 12.5px;
+}
+
+.streak-milestones-next {
+  font-size: 12px;
+  color: var(--text-secondary);
+}
+
+.milestone-track {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+}
+
+.milestone-line {
+  position: absolute;
+  top: 21px;
+  left: calc(100% / 12);
+  right: calc(100% / 12);
+  height: 2px;
+  border-radius: 2px;
+  background: var(--border-strong);
+}
+
+.milestone-step {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 7px;
+}
+
+.milestone-node {
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  background: var(--surface);
+  border: 1.5px solid var(--border-strong);
+  color: var(--text-secondary);
+  display: grid;
+  place-items: center;
+  font-size: 13px;
+  font-weight: 650;
+  font-variant-numeric: tabular-nums;
+  transition: transform 0.2s var(--ease);
+}
+
+.milestone-step.is-earned .milestone-node {
+  background: var(--sage-600);
+  border-color: var(--sage-600);
+  color: var(--on-sage);
+  box-shadow: 0 8px 16px -8px var(--sage-600);
+}
+
+.milestone-step.is-next .milestone-node {
+  background: var(--sage-50);
+  border: 2px solid var(--sage-500);
+  color: var(--sage-700);
+  box-shadow: 0 0 0 4px var(--sage-50);
+}
+
+.milestone-label {
+  font-size: 11px;
+  font-weight: 560;
+  letter-spacing: 0.01em;
+  color: var(--text-tertiary);
+}
+
+.milestone-step.is-earned .milestone-label {
+  color: var(--sage-700);
+}
+
+.milestone-step.is-next .milestone-label {
+  color: var(--text);
+  font-weight: 630;
+}
+
+/* ---------- Weekly history + level ---------- */
+
+.progress-side {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  min-width: 0;
+}
+
+.history-card {
+  display: flex;
+  flex-direction: column;
+  padding: 24px 24px 22px;
+  flex: 1;
+}
+
+.history-chart {
+  display: grid;
+  grid-template-columns: repeat(8, minmax(0, 1fr));
+  gap: 7px;
+  align-items: end;
+  margin: 22px 0 20px;
+}
+
+.history-col {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 7px;
+  min-width: 0;
+}
+
+.history-value {
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--text-tertiary);
+  font-variant-numeric: tabular-nums;
+  line-height: 1.2;
+}
+
+.history-col.is-current .history-value {
+  color: var(--sage-700);
+  font-weight: 690;
+}
+
+.history-track {
+  width: 100%;
+  max-width: 28px;
+  height: 128px;
+  border-radius: 10px;
+  background: var(--surface-soft);
+  display: flex;
+  align-items: flex-end;
+  overflow: hidden;
+}
+
+.history-bar {
+  width: 100%;
+  border-radius: 9px;
+  background: var(--sage-200);
+  transition: height 0.7s var(--ease);
+}
+
+.history-col.is-current .history-bar {
+  background: linear-gradient(180deg, var(--sage-400), var(--sage-600));
+}
+
+[data-theme='dark'] .history-col.is-current .history-bar {
+  background: linear-gradient(180deg, #8eaa8a, #a9c4a4);
+}
+
+.history-label {
+  font-size: 10px;
+  font-weight: 560;
+  color: var(--text-tertiary);
+  white-space: nowrap;
+  line-height: 1.2;
+}
+
+.history-col.is-current .history-label {
+  color: var(--text);
+  font-weight: 660;
+}
+
+.week-breakdown {
+  display: flex;
+  flex-direction: column;
+  gap: 11px;
+}
+
+.week-breakdown-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1.15fr) minmax(48px, 0.9fr) auto;
+  align-items: center;
+  gap: 11px;
+}
+
+.week-breakdown-copy {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  min-width: 0;
+}
+
+.week-breakdown-copy strong {
+  font-size: 12.8px;
+  font-weight: 600;
+  color: var(--text);
+  line-height: 1.35;
+}
+
+.week-breakdown-copy span {
+  font-size: 11.5px;
+  color: var(--text-tertiary);
+  line-height: 1.35;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.week-breakdown-meter {
+  width: 100%;
+}
+
+.week-breakdown-value {
+  font-size: 12.8px;
+  font-weight: 640;
+  color: var(--text);
+  font-variant-numeric: tabular-nums;
+  min-width: 36px;
+  text-align: right;
+}
+
+.history-note {
+  margin-top: 16px;
+  padding-top: 13px;
+  border-top: 1px solid var(--border);
+}
+
+.level-card {
+  padding: 22px 24px;
+}
+
+.level-card .card-head-row {
+  align-items: flex-start;
+}
+
+.level-card .section-title {
+  font-size: 20px;
+}
+
+.level-medallion {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  height: 36px;
+  padding: 0 12px;
+  border-radius: 999px;
+  background: var(--gold-soft);
+  color: var(--gold-strong);
+  font-size: 13px;
+  font-weight: 690;
+  flex: none;
+}
+
+.level-blurb {
+  font-size: 13.5px;
+  line-height: 1.55;
+  color: var(--text-secondary);
+  margin: 10px 0 15px;
+}
+
+.level-meta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-top: 10px;
+  font-size: 12px;
+  color: var(--text-tertiary);
+  line-height: 1.4;
+}
+
+/* ---------- Achievements ---------- */
+
+.achievements-card {
+  padding: 28px;
+  scroll-margin-top: 24px;
+}
+
+.achievements-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 14px;
+  flex-wrap: wrap;
+  margin-bottom: 22px;
+}
+
+.achievements-lead {
+  font-size: 13.5px;
+  line-height: 1.56;
+  color: var(--text-secondary);
+  margin: 8px 0 0;
+  max-width: 600px;
+}
+
+.achievement-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 14px;
+}
+
+.achievement-card {
+  display: flex;
+  flex-direction: column;
+  min-height: 196px;
+  padding: 18px;
+  border-radius: 20px;
+  border: 1px solid var(--border);
+  background: var(--surface-soft);
+  transition: transform 0.22s var(--ease), box-shadow 0.22s ease, border-color 0.22s ease;
+}
+
+.achievement-card.is-unlocked {
+  background: linear-gradient(160deg, var(--surface) 0%, var(--sage-50) 100%);
+  border-color: var(--sage-100);
+  box-shadow: var(--shadow-sm);
+}
+
+.achievement-card.is-unlocked:hover {
+  transform: translateY(-2px);
+  box-shadow: var(--shadow-md);
+}
+
+.achievement-card-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+
+.achievement-status {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 3px 8px;
+  border-radius: 999px;
+  background: var(--gold-soft);
+  border: 1px solid rgba(197, 154, 85, 0.2);
+  color: var(--gold-strong);
+  font-size: 10.5px;
+  font-weight: 650;
+  letter-spacing: 0.01em;
+  white-space: nowrap;
+  line-height: 1.4;
+}
+
+.achievement-status--locked {
+  background: var(--surface);
+  border-color: var(--border);
+  color: var(--text-tertiary);
+  font-weight: 560;
+}
+
+.achievement-title {
+  font-size: 16px;
+  font-weight: 630;
+  letter-spacing: -0.02em;
+  line-height: 1.25;
+  color: var(--text);
+}
+
+.achievement-description {
+  flex: 1;
+  font-size: 12.8px;
+  line-height: 1.5;
+  color: var(--text-secondary);
+  margin: 6px 0 14px;
+}
+
+.achievement-card.is-locked .achievement-description {
+  color: var(--text-tertiary);
+}
+
+.achievement-progress {
+  margin-top: auto;
+}
+
+.achievement-progress-meta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-top: 7px;
+  font-size: 11.5px;
+  color: var(--text-tertiary);
+  font-variant-numeric: tabular-nums;
+}
+
+@media (max-width: 960px) {
+  .progress-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .stat-strip {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .achievement-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .history-chart {
+    max-width: 520px;
+    width: 100%;
+    margin-left: auto;
+    margin-right: auto;
+  }
+
+  .history-track {
+    height: 136px;
+  }
+}
+
+@media (max-width: 700px) {
+  .stat-strip {
+    gap: 12px;
+    margin-bottom: 16px;
+  }
+
+  .stat-card {
+    padding: 16px 15px;
+    border-radius: 19px;
+    gap: 6px;
+  }
+
+  .stat-value {
+    font-size: 29px;
+  }
+
+  .stat-label {
+    font-size: 11.8px;
+  }
+
+  .stat-note {
+    font-size: 11.5px;
+  }
+
+  .stat-card .label-icon {
+    width: 27px;
+    height: 27px;
+    border-radius: 9px;
+  }
+
+  .progress-grid {
+    gap: 16px;
+    margin-bottom: 16px;
+  }
+
+  .calendar-card {
+    padding: 20px 16px;
+  }
+
+  .calendar-month {
+    font-size: 22px;
+  }
+
+  .calendar-weekdays,
+  .calendar-grid {
+    gap: 4px;
+  }
+
+  .calendar-weekdays span {
+    font-size: 10px;
+  }
+
+  .cal-day {
+    height: 46px;
+    border-radius: 12px;
+  }
+
+  .cal-day-number {
+    font-size: 13px;
+  }
+
+  .legend-item--grace {
+    margin-left: 0;
+  }
+
+  .cal-detail {
+    padding: 14px 13px;
+  }
+
+  .cal-detail-title {
+    font-size: 15px;
+  }
+
+  .milestone-node {
+    width: 38px;
+    height: 38px;
+    font-size: 12px;
+  }
+
+  .milestone-line {
+    top: 18px;
+  }
+
+  .milestone-step {
+    gap: 6px;
+  }
+
+  .milestone-label {
+    font-size: 10.5px;
+  }
+
+  .streak-milestones-next {
+    font-size: 11.5px;
+  }
+
+  .history-card,
+  .level-card {
+    padding: 20px 18px;
+  }
+
+  .history-chart {
+    gap: 5px;
+  }
+
+  .history-track {
+    height: 112px;
+  }
+
+  .history-value {
+    font-size: 10px;
+  }
+
+  .history-label {
+    font-size: 9px;
+  }
+
+  .achievements-card {
+    padding: 22px 18px;
+  }
+
+  .achievement-grid {
+    grid-template-columns: 1fr;
+    gap: 12px;
+  }
+
+  .achievement-card {
+    min-height: 0;
+    padding: 17px;
+  }
+}
+
+@media (max-width: 380px) {
+  .stat-value {
+    font-size: 26px;
+  }
+
+  .cal-day {
+    height: 43px;
+  }
+
+  .milestone-node {
+    width: 34px;
+    height: 34px;
+  }
+
+  .milestone-line {
+    top: 16px;
+  }
+
+  .milestone-label {
+    font-size: 10px;
+  }
+}

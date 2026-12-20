@@ -1,0 +1,172 @@
+/* Derma design tokens — SF Pro first, with a packaged Inter fallback for non-Apple devices. */
+:root {
+  --font-display: 'SF Pro Display', 'SF Pro', -apple-system, BlinkMacSystemFont,
+    'Inter Variable', 'Inter', 'Helvetica Neue', Arial, sans-serif;
+  --font-text: 'SF Pro Text', 'SF Pro', -apple-system, BlinkMacSystemFont, 'Inter Variable',
+    'Inter', 'Helvetica Neue', Arial, sans-serif;
+  --font-sans: var(--font-text);
+
+  --sidebar-w: 264px;
+
+  /* Spacing scale */
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 20px;
+  --space-6: 24px;
+  --space-8: 32px;
+  --space-10: 40px;
+  --space-12: 48px;
+  --space-16: 64px;
+
+  /* Radii */
+  --radius-sm: 10px;
+  --radius-md: 14px;
+  --radius-lg: 20px;
+  --radius-xl: 26px;
+  --radius-2xl: 32px;
+  --radius-pill: 999px;
+
+  /* Light palette: soft cream, white, charcoal, muted sage, warm accent */
+  --bg: #f5f2eb;
+  --bg-elevated: #faf8f3;
+  --surface: #ffffff;
+  --surface-soft: #f8f6f0;
+  --surface-strong: #ede8de;
+  --sidebar-bg: #faf8f3;
+  --text: #1b1d19;
+  --text-secondary: #575c53;
+  --text-tertiary: #646a60;
+  --border: rgba(27, 29, 25, 0.08);
+  --border-strong: rgba(27, 29, 25, 0.15);
+  --field-bg: #fbfaf6;
+  --focus: #587353;
+
+  --sage-50: #f0f4ec;
+  --sage-100: #e3ebde;
+  --sage-200: #cddbc5;
+  --sage-400: #89a283;
+  --sage-500: #6e8a68;
+  --sage-600: #587353;
+  --sage-700: #3f573d;
+  --sage-900: #22301f;
+  --on-sage: #f8f6f1;
+  --ink-on-sage: #f8f6f1;
+
+  --accent: #d9945f;
+  --accent-soft: #f8e9db;
+  --accent-strong: #96582c;
+  --gold: #c59a55;
+  --gold-soft: #f6ecd8;
+  --gold-strong: #82602a;
+  --danger: #b34c40;
+  --danger-soft: #f8e4e0;
+  --danger-border: rgba(179, 76, 64, 0.32);
+
+  --hero-gradient: linear-gradient(135deg, #edf3e8 0%, #e3ecde 48%, #f5ecdf 100%);
+  --hero-border: rgba(110, 138, 104, 0.2);
+  --quick-bg: rgba(255, 255, 255, 0.72);
+  --quick-border: rgba(255, 255, 255, 0.72);
+  --quick-bg-hover: rgba(255, 255, 255, 0.95);
+  --ring-track: rgba(88, 115, 83, 0.14);
+  --ring-value: #587353;
+  --ring-gradient: unset;
+
+  --backdrop: rgba(16, 20, 16, 0.42);
+  --toast-bg: #20261f;
+  --toast-fg: #f8f6f0;
+  --toast-border: rgba(255, 255, 255, 0.08);
+  --toast-icon-bg: rgba(255, 255, 255, 0.12);
+  --toast-success: #cde3c3;
+  --toast-award: #f1cc93;
+  --toast-error: #ffb4a8;
+  --toast-info: #c7dde8;
+
+  --logo-mark-bg: #6e8a68;
+  --logo-mark-fg: #faf7f0;
+  --logo-mark-dot: #e7a977;
+
+  --page-glow: radial-gradient(1000px 480px at 86% -12%, rgba(158, 184, 148, 0.16), transparent 65%);
+
+  --shadow-xs: 0 1px 2px rgba(24, 28, 22, 0.05);
+  --shadow-sm: 0 2px 8px rgba(24, 28, 22, 0.04), 0 1px 2px rgba(24, 28, 22, 0.03);
+  --shadow-md: 0 14px 34px -16px rgba(24, 28, 22, 0.18), 0 3px 8px rgba(24, 28, 22, 0.04);
+  --shadow-lg: 0 28px 60px -24px rgba(24, 28, 22, 0.26), 0 8px 18px -10px rgba(24, 28, 22, 0.08);
+  --shadow-xl: 0 40px 90px -28px rgba(24, 28, 22, 0.34), 0 12px 24px -12px rgba(24, 28, 22, 0.1);
+
+  --ease: cubic-bezier(0.2, 0.7, 0.2, 1);
+  --ease-spring: cubic-bezier(0.2, 0.9, 0.25, 1.15);
+  --nav-height: 68px;
+
+  color-scheme: light;
+}
+
+[data-theme='dark'] {
+  --bg: #0b0e0c;
+  --bg-elevated: #101411;
+  --surface: #151a16;
+  --surface-soft: #1b211c;
+  --surface-strong: #252c26;
+  --sidebar-bg: #0f1310;
+  --text: #f2f0ea;
+  --text-secondary: #b2b8ae;
+  --text-tertiary: #8a9187;
+  --border: rgba(255, 255, 255, 0.072);
+  --border-strong: rgba(255, 255, 255, 0.15);
+  --field-bg: #171c18;
+  --focus: #a9c4a4;
+
+  --sage-50: #1c2720;
+  --sage-100: #243227;
+  --sage-200: #33473a;
+  --sage-400: #7f9b7b;
+  --sage-500: #9bb697;
+  --sage-600: #b0c9ac;
+  --sage-700: #c8ddc4;
+  --sage-900: #e3efe1;
+  --on-sage: #142017;
+  --ink-on-sage: #1d2820;
+
+  --accent: #e3a574;
+  --accent-soft: #2e241c;
+  --accent-strong: #f0ba90;
+  --gold: #d9b26f;
+  --gold-soft: #2b2519;
+  --gold-strong: #eac585;
+  --danger: #e07a6e;
+  --danger-soft: #2e1e1b;
+  --danger-border: rgba(224, 122, 110, 0.32);
+
+  --hero-gradient: linear-gradient(135deg, #16231b 0%, #1c2c21 48%, #29231a 100%);
+  --hero-border: rgba(155, 182, 151, 0.16);
+  --quick-bg: rgba(255, 255, 255, 0.045);
+  --quick-border: rgba(255, 255, 255, 0.07);
+  --quick-bg-hover: rgba(255, 255, 255, 0.085);
+  --ring-track: rgba(255, 255, 255, 0.09);
+  --ring-value: #a9c4a4;
+
+  --backdrop: rgba(0, 0, 0, 0.64);
+  --toast-bg: #f2efe8;
+  --toast-fg: #1b1f1b;
+  --toast-border: rgba(255, 255, 255, 0.2);
+  --toast-icon-bg: rgba(20, 24, 21, 0.08);
+  --toast-success: #3f6a45;
+  --toast-award: #8d6527;
+  --toast-error: #a33d33;
+  --toast-info: #3f5d6b;
+
+  --logo-mark-bg: #9bb697;
+  --logo-mark-fg: #122016;
+  --logo-mark-dot: #e3a574;
+
+  --page-glow: radial-gradient(1000px 500px at 84% -10%, rgba(110, 140, 110, 0.1), transparent 65%);
+
+  --shadow-xs: 0 1px 2px rgba(0, 0, 0, 0.3);
+  --shadow-sm: 0 2px 10px rgba(0, 0, 0, 0.22), 0 1px 2px rgba(0, 0, 0, 0.2);
+  --shadow-md: 0 16px 38px -18px rgba(0, 0, 0, 0.6), 0 4px 10px rgba(0, 0, 0, 0.2);
+  --shadow-lg: 0 30px 64px -24px rgba(0, 0, 0, 0.7), 0 10px 22px -12px rgba(0, 0, 0, 0.35);
+  --shadow-xl: 0 44px 96px -28px rgba(0, 0, 0, 0.78), 0 14px 28px -14px rgba(0, 0, 0, 0.4);
+
+  color-scheme: dark;
+}

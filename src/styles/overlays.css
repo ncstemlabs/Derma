@@ -1,0 +1,509 @@
+/* ---------- Modal ---------- */
+
+.modal-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  background: var(--backdrop);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  overflow-y: auto;
+  animation: backdropIn 0.22s ease both;
+}
+
+.modal-panel {
+  position: relative;
+  width: 100%;
+  max-height: calc(100vh - 40px);
+  max-height: calc(100dvh - 40px);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 28px;
+  border-radius: 26px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  box-shadow: var(--shadow-xl);
+  animation: modalIn 0.28s var(--ease) both;
+}
+
+.modal-panel--sm {
+  max-width: 450px;
+}
+
+.modal-panel--md {
+  max-width: 560px;
+}
+
+.modal-panel--lg {
+  max-width: 660px;
+}
+
+.modal-close {
+  position: absolute;
+  top: 16px;
+  right: 16px;
+  z-index: 2;
+  background: var(--surface-soft);
+  border-color: transparent;
+}
+
+.modal-header {
+  padding-right: 46px;
+  margin-bottom: 20px;
+}
+
+.modal-title {
+  font-size: 22px;
+  font-weight: 650;
+  letter-spacing: -0.035em;
+  line-height: 1.2;
+  color: var(--text);
+}
+
+.modal-description {
+  font-size: 13.5px;
+  line-height: 1.58;
+  color: var(--text-secondary);
+  margin: 7px 0 0;
+}
+
+.modal-actions {
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-top: 22px;
+}
+
+.product-form {
+  display: flex;
+  flex-direction: column;
+  gap: 17px;
+}
+
+.confirm-body {
+  display: flex;
+  align-items: flex-start;
+  gap: 14px;
+}
+
+.confirm-icon {
+  width: 42px;
+  height: 42px;
+  border-radius: 14px;
+  display: grid;
+  place-items: center;
+  flex: none;
+}
+
+.confirm-icon--danger {
+  background: var(--danger-soft);
+  color: var(--danger);
+}
+
+.confirm-icon--primary {
+  background: var(--sage-50);
+  color: var(--sage-700);
+}
+
+.confirm-description {
+  font-size: 14px;
+  line-height: 1.62;
+  color: var(--text-secondary);
+}
+
+.confirm-description strong {
+  color: var(--text);
+  font-weight: 620;
+}
+
+/* ---------- Toasts ---------- */
+
+.toast-viewport {
+  position: fixed;
+  right: 22px;
+  bottom: 22px;
+  z-index: 3000;
+  width: min(380px, calc(100vw - 32px));
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 10px;
+  pointer-events: none;
+}
+
+.toast {
+  pointer-events: auto;
+  width: 100%;
+  max-width: 380px;
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  padding: 12px 11px 12px 13px;
+  border-radius: 18px;
+  background: var(--toast-bg);
+  color: var(--toast-fg);
+  border: 1px solid var(--toast-border);
+  box-shadow: var(--shadow-lg);
+  animation: toastIn 0.32s var(--ease-spring) both;
+}
+
+.toast-icon {
+  width: 29px;
+  height: 29px;
+  border-radius: 50%;
+  background: var(--toast-icon-bg);
+  display: grid;
+  place-items: center;
+  flex: none;
+}
+
+.toast--success .toast-icon {
+  color: var(--toast-success);
+}
+
+.toast--award .toast-icon {
+  color: var(--toast-award);
+}
+
+.toast--error .toast-icon {
+  color: var(--toast-error);
+}
+
+.toast--info .toast-icon {
+  color: var(--toast-info);
+}
+
+.toast-copy {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+}
+
+.toast-message {
+  font-size: 13.5px;
+  font-weight: 590;
+  line-height: 1.35;
+}
+
+.toast-detail {
+  font-size: 12px;
+  line-height: 1.35;
+  opacity: 0.74;
+}
+
+.toast-close {
+  width: 27px;
+  height: 27px;
+  border: none;
+  border-radius: 50%;
+  background: transparent;
+  color: inherit;
+  opacity: 0.62;
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  flex: none;
+  transition: opacity 0.18s ease, background-color 0.18s ease;
+}
+
+.toast-close:hover {
+  opacity: 1;
+  background: var(--toast-icon-bg);
+}
+
+/* ---------- Celebration overlay ---------- */
+
+.celebration-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 2000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  overflow: hidden;
+  background: rgba(12, 15, 12, 0.58);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  animation: backdropIn 0.25s ease both;
+}
+
+.celebration-card {
+  position: relative;
+  z-index: 2;
+  width: min(430px, 100%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  padding: 34px 30px 28px;
+  border-radius: 32px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  box-shadow: 0 40px 90px -24px rgba(0, 0, 0, 0.5);
+  animation: celebrationPop 0.5s var(--celebration-ease, cubic-bezier(0.2, 0.9, 0.25, 1.15)) both;
+}
+
+.celebration-card::before {
+  content: '';
+  position: absolute;
+  inset: 0 0 auto 0;
+  height: 160px;
+  border-radius: 32px 32px 0 0;
+  background: radial-gradient(60% 100% at 50% 0%, var(--sage-50), transparent 78%);
+  pointer-events: none;
+  opacity: 0.9;
+}
+
+.celebration-card--morning::before {
+  background: radial-gradient(60% 100% at 50% 0%, var(--accent-soft), transparent 78%);
+}
+
+.celebration-card--level::before {
+  background: radial-gradient(60% 100% at 50% 0%, var(--gold-soft), transparent 78%);
+}
+
+.celebration-card--streak::before {
+  background: radial-gradient(60% 100% at 50% 0%, var(--accent-soft), transparent 78%);
+}
+
+.celebration-card > * {
+  position: relative;
+  z-index: 1;
+}
+
+.celebration-medallion {
+  position: relative;
+  width: 116px;
+  height: 116px;
+  display: grid;
+  place-items: center;
+  margin-bottom: 16px;
+}
+
+.celebration-medallion-core {
+  position: relative;
+  z-index: 2;
+  width: 94px;
+  height: 94px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  box-shadow: 0 18px 34px -14px rgba(20, 27, 20, 0.45);
+  animation: checkPop 0.55s var(--ease-spring) both;
+}
+
+.celebration-medallion--morning .celebration-medallion-core {
+  background: linear-gradient(145deg, #f0b780, #d18a51);
+  color: #fff9f1;
+}
+
+.celebration-medallion--morning .celebration-pulse {
+  background: rgba(217, 148, 95, 0.28);
+}
+
+.celebration-medallion--evening .celebration-medallion-core {
+  background: linear-gradient(145deg, #92ad8b, #557051);
+  color: #f8f6ef;
+}
+
+.celebration-medallion--evening .celebration-pulse {
+  background: rgba(110, 138, 104, 0.28);
+}
+
+.celebration-medallion--level .celebration-medallion-core {
+  flex-direction: column;
+  gap: 0;
+  background: linear-gradient(145deg, #f2d6a2, #d1a258);
+  color: #4a3517;
+}
+
+.celebration-medallion--level .celebration-pulse {
+  background: rgba(197, 154, 85, 0.28);
+}
+
+.celebration-medallion--streak .celebration-medallion-core {
+  flex-direction: column;
+  gap: 0;
+  background: linear-gradient(145deg, #eb9f76, #c86848);
+  color: #fff8f2;
+}
+
+.celebration-medallion--streak .celebration-pulse {
+  background: rgba(201, 106, 75, 0.28);
+}
+
+.celebration-pulse {
+  position: absolute;
+  inset: 9px;
+  z-index: 1;
+  border-radius: 50%;
+  opacity: 0;
+  animation: pulseRing 2.4s ease-out infinite;
+}
+
+.celebration-pulse--two {
+  animation-delay: 1.2s;
+}
+
+.celebration-level-number {
+  font-size: 34px;
+  font-weight: 690;
+  letter-spacing: -0.04em;
+  line-height: 1;
+}
+
+.celebration-streak-number {
+  font-size: 25px;
+  font-weight: 690;
+  letter-spacing: -0.03em;
+  line-height: 1.05;
+}
+
+.celebration-eyebrow {
+  color: var(--sage-700);
+}
+
+.celebration-card--morning .celebration-eyebrow,
+.celebration-card--streak .celebration-eyebrow {
+  color: var(--accent-strong);
+}
+
+.celebration-card--level .celebration-eyebrow {
+  color: var(--gold-strong);
+}
+
+.celebration-title {
+  font-size: 28px;
+  font-weight: 660;
+  letter-spacing: -0.042em;
+  line-height: 1.14;
+  margin: 7px 0 10px;
+  text-wrap: balance;
+}
+
+.celebration-body {
+  font-size: 14px;
+  line-height: 1.62;
+  color: var(--text-secondary);
+  max-width: 330px;
+}
+
+.celebration-xp {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  margin-top: 17px;
+  padding: 8px 15px;
+  border-radius: var(--radius-pill);
+  background: var(--gold-soft);
+  color: var(--gold-strong);
+  font-size: 13px;
+  font-weight: 680;
+  letter-spacing: 0.005em;
+}
+
+.celebration-button {
+  width: 100%;
+  margin-top: 22px;
+}
+
+.celebration-petals {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.celebration-petal {
+  position: absolute;
+  top: -24px;
+  border-radius: 60% 40% 60% 40%;
+  opacity: 0.85;
+  animation-name: petalFall;
+  animation-timing-function: linear;
+  animation-iteration-count: infinite;
+}
+
+.celebration-petal--sage {
+  background: #9cb596;
+}
+
+.celebration-petal--accent {
+  background: #e3a574;
+}
+
+.celebration-petal--gold {
+  background: #d8b578;
+}
+
+.celebration-petal--cream {
+  background: #f5eedf;
+}
+
+@media (max-width: 1080px) {
+  .toast-viewport {
+    left: 16px;
+    right: 16px;
+    bottom: calc(var(--nav-height) + 18px + env(safe-area-inset-bottom));
+    width: auto;
+    align-items: center;
+  }
+
+  .toast {
+    max-width: 420px;
+  }
+}
+
+@media (max-width: 600px) {
+  .modal-backdrop {
+    padding: 12px;
+    align-items: flex-end;
+  }
+
+  .modal-panel {
+    max-height: calc(100vh - 24px);
+    max-height: calc(100dvh - 24px);
+    padding: 24px 18px 20px;
+    border-radius: 24px;
+  }
+
+  .modal-close {
+    top: 14px;
+    right: 14px;
+  }
+
+  .modal-title {
+    font-size: 20px;
+  }
+
+  .modal-actions {
+    flex-direction: column-reverse;
+    align-items: stretch;
+  }
+
+  .modal-actions .btn {
+    width: 100%;
+    min-height: 46px;
+  }
+
+  .celebration-card {
+    padding: 28px 22px 24px;
+    border-radius: 28px;
+  }
+
+  .celebration-title {
+    font-size: 25px;
+  }
+}
