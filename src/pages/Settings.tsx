@@ -173,9 +173,11 @@ export function Settings() {
         products: state.products,
         routineOrder: state.routineOrder,
         days: state.days,
+        dayRequirements: state.dayRequirements,
         xpEvents: state.xpEvents,
         journalEntries: state.journal,
         achievements: state.achievements,
+        examplesDismissed: state.examplesDismissed,
         note: 'Progress photos are stored separately in this browser (IndexedDB) and are not included in this export.',
       };
       const blob = new Blob([JSON.stringify(payload, null, 2)], {
@@ -420,7 +422,7 @@ export function Settings() {
               <div className="goal-stepper-inline">
                 <div className="goal-stepper-inline-copy">
                   <strong>{goalDays} days a week</strong>
-                  <span>One missed day is always protected.</span>
+                  <span>Streak freezes cover missed scheduled days.</span>
                 </div>
                 <div className="stepper" role="group" aria-label="Days per week">
                   <button
@@ -448,7 +450,7 @@ export function Settings() {
               </div>
             ) : (
               <p className="field-help">
-                Aim to complete at least one routine every day. One missed day is always protected.
+                Aim to complete at least one routine every day. Streak freezes cover missed scheduled days automatically.
               </p>
             )}
             <p className="field-help">

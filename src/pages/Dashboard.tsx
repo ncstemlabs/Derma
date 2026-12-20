@@ -9,6 +9,8 @@ import {
   ChevronRight,
   Flame,
   Plus,
+  Snowflake,
+  Sparkles,
   X,
   Zap,
 } from 'lucide-react';
@@ -119,15 +121,22 @@ export function Dashboard() {
     todayMessage = 'A rest day is part of the rhythm. Your next scheduled ritual will be ready when its day comes.';
   }
 
-  let streakNote = 'Complete a routine to begin your streak. One missed day is always protected.';
+  const hasExampleProducts = state.products.some((product) => product.isExample);
+  const { bank: freezeBank, maxBank: freezeMax } = stats.streakStatus;
+  const freezeUsedDates = new Set(stats.streakStatus.usedDates);
+  const freezeNote =
+    freezeBank > 0
+      ? `${freezeBank} ${freezeBank === 1 ? 'freeze' : 'freezes'} ready.`
+      : 'No freezes ready right now.';
+  let streakNote = `Complete a routine to begin your streak. ${freezeNote}`;
   if (stats.currentStreak > 0) {
     const nextMilestone =
       STREAK_MILESTONES.find((milestone) => stats.currentStreak < milestone) ?? null;
     if (nextMilestone) {
       const remainingDays = nextMilestone - stats.currentStreak;
-      streakNote = `${remainingDays} ${remainingDays === 1 ? 'day' : 'days'} to a ${nextMilestone}-day milestone. One missed day won’t break it.`;
+      streakNote = `${remainingDays} ${remainingDays === 1 ? 'day' : 'days'} to a ${nextMilestone}-day milestone. ${freezeNote}`;
     } else {
-      streakNote = 'All streak milestones reached. One missed day won’t break it.';
+      streakNote = `All streak milestones reached. ${freezeNote}`;
     }
   }
 
@@ -183,6 +192,22 @@ export function Dashboard() {
           </Link>
         ) : null}
       </header>
+
+      {hasExampleProducts ? (
+        <div className="example-inline-note" role="note">
+          <span className="example-inline-icon" aria-hidden="true">
+            <Sparkles size={15} />
+          </span>
+          <p>
+            <strong>Example routine.</strong> Your starter products are only an example.
+            Delete them anytime and add your own.
+          </p>
+          <Link to="/products" className="text-link">
+            Replace example
+            <ArrowRight size={13} aria-hidden="true" />
+          </Link>
+        </div>
+      ) : null}
 
       {dueRoutine ? (
         <div className="reminder-banner" role="status">
@@ -375,35 +400,54 @@ export function Dashboard() {
                 </span>
               </div>
               <div className="streak-week" role="group" aria-label="This week">
-                {week.days.map((day) => (
-                  <div
-                    key={day.key}
-                    role="img"
-                    aria-label={`${weekdayInitial(day.key, 3)}: ${
-                      day.activeDay
-                        ? 'routine complete'
-                        : day.isRestDay
-                          ? 'rest day'
-                          : day.isFuture
-                            ? 'upcoming'
-                            : 'not logged'
-                    }`}
-                    title={day.isRestDay ? 'Rest day' : undefined}
-                    className={`streak-day ${day.activeDay ? 'is-done' : ''} ${
-                      day.isToday ? 'is-today' : ''
-                    } ${day.isFuture ? 'is-future' : ''} ${
-                      day.isRestDay && !day.activeDay ? 'is-rest' : ''
-                    }`}
-                  >
-                    <span className="streak-day-label">{weekdayInitial(day.key)}</span>
-                    <span className="streak-day-dot" aria-hidden="true">
-                      {day.activeDay ? <Check size={11} strokeWidth={3} /> : null}
-                    </span>
-                  </div>
-                ))}
+                {week.days.map((day) => {
+                  const isFrozenDay = freezeUsedDates.has(day.key) && !day.activeDay;
+                  return (
+                    <div
+                      key={day.key}
+                      role="img"
+                      aria-label={`${weekdayInitial(day.key, 3)}: ${
+                        day.activeDay
+                          ? 'routine complete'
+                          : isFrozenDay
+                            ? 'covered by streak freeze'
+                            : day.isRestDay
+                              ? 'rest day'
+                              : day.isFuture
+                                ? 'upcoming'
+                                : 'not logged'
+                      }`}
+                      title={isFrozenDay ? 'Freeze used' : day.isRestDay ? 'Rest day' : undefined}
+                      className={`streak-day ${day.activeDay ? 'is-done' : ''} ${
+                        day.isToday ? 'is-today' : ''
+                      } ${day.isFuture ? 'is-future' : ''} ${
+                        day.isRestDay && !day.activeDay ? 'is-rest' : ''
+                      } ${isFrozenDay ? 'is-frozen' : ''}`}
+                    >
+                      <span className="streak-day-label">{weekdayInitial(day.key)}</span>
+                      <span className="streak-day-dot" aria-hidden="true">
+                        {day.activeDay ? (
+                          <Check size={11} strokeWidth={3} />
+                        ) : isFrozenDay ? (
+                          <Snowflake size={11} strokeWidth={2.4} />
+                        ) : null}
+                      </span>
+                    </div>
+                  );
+                })}
               </div>
             </div>
             <p className="card-note">{streakNote}</p>
+            <div className="streak-freeze-row">
+              <span className="streak-freeze-chip">
+                <Snowflake size={12} aria-hidden="true" />
+                {freezeBank} of {freezeMax} freezes ready
+              </span>
+              <Link to="/progress" className="text-link">
+                Streak protection
+                <ArrowRight size={12} aria-hidden="true" />
+              </Link>
+            </div>
           </section>
 
           <section className="card xp-card" aria-labelledby="xp-title">

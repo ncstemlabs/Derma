@@ -1,11 +1,13 @@
-import { isValidTimeString } from '../lib/dates';
+import { addDays, isValidTimeString } from '../lib/dates';
 import {
   ROUTINE_BONUS_XP,
   STEP_XP,
+  getActiveDayKeys,
+  getRequiredDayChecker,
   getRoutineProductIds,
   isProductScheduledOn,
 } from '../lib/gamification';
-import { createInitialState } from '../lib/storage';
+import { createInitialState, getExampleRoutineSeed } from '../lib/storage';
 import type {
   CustomCategory,
   DayLog,
@@ -29,7 +31,7 @@ export type DermaAction =
   | { type: 'COMPLETE_ONBOARDING'; name: string; preferences: Preferences; now: string }
   | { type: 'UPDATE_PROFILE'; name: string }
   | { type: 'SET_THEME'; theme: ThemeMode }
-  | { type: 'UPDATE_PREFERENCES'; patch: PreferencePatch }
+  | { type: 'UPDATE_PREFERENCES'; patch: PreferencePatch; dateKey?: string }
   | {
       type: 'ADD_PRODUCT';
       product: Product;
@@ -47,6 +49,7 @@ export type DermaAction =
       now: string;
     }
   | { type: 'DELETE_PRODUCT'; id: string; dateKey: string; now: string }
+  | { type: 'REMOVE_EXAMPLES'; dateKey: string; now: string }
   | { type: 'MOVE_PRODUCT'; slot: RoutineSlot; id: string; direction: -1 | 1 }
   | { type: 'REORDER_PRODUCT'; slot: RoutineSlot; id: string; targetId: string }
   | { type: 'TOGGLE_STEP'; slot: RoutineSlot; productId: string; dateKey: string; now: string }
@@ -175,6 +178,31 @@ function reconcileRoutineLogs(state: DermaState, dateKey: string, now: string): 
     days: dayChanged ? { ...state.days, [dateKey]: nextDay } : state.days,
     xpEvents,
   };
+}
+
+/**
+ * Saves whether each past day asked for a routine under the setup that was
+ * active at the time. Run before any edit that can change schedules, products,
+ * or routine scope. Missing dates keep using the current setup, so edits take
+ * effect from today forward and never rewrite freeze history.
+ */
+function recordPastRequirements(state: DermaState, todayKey: string): Record<string, boolean> {
+  const existing = state.dayRequirements ?? {};
+  const activeDays = getActiveDayKeys(state);
+  if (activeDays.length === 0) return existing;
+  const start = activeDays.reduce((earliest, key) => (key < earliest ? key : earliest), activeDays[0]);
+  if (start >= todayKey) return existing;
+  const checker = getRequiredDayChecker(state);
+  let next: Record<string, boolean> | null = null;
+  let cursor = start;
+  while (cursor < todayKey) {
+    if (!(cursor in existing)) {
+      if (!next) next = { ...existing };
+      next[cursor] = checker(cursor);
+    }
+    cursor = addDays(cursor, 1);
+  }
+  return next ?? existing;
 }
 
 function orderForRoutines(
@@ -387,6 +415,11 @@ export function planStepToggle(
 export function dermaReducer(state: DermaState, action: DermaAction): DermaState {
   switch (action.type) {
     case 'COMPLETE_ONBOARDING': {
+      const exampleRoutine = getExampleRoutineSeed(
+        state.products,
+        state.examplesDismissed,
+        action.now,
+      );
       return {
         ...state,
         profile: {
@@ -395,6 +428,9 @@ export function dermaReducer(state: DermaState, action: DermaAction): DermaState
           joinedAt: action.now,
         },
         preferences: mergePreferences(state.preferences, action.preferences),
+        products: exampleRoutine ? exampleRoutine.products : state.products,
+        routineOrder: exampleRoutine ? exampleRoutine.routineOrder : state.routineOrder,
+        examplesDismissed: exampleRoutine ? false : state.examplesDismissed,
         celebratedLevel: 1,
       };
     }
@@ -414,9 +450,16 @@ export function dermaReducer(state: DermaState, action: DermaAction): DermaState
     }
 
     case 'UPDATE_PREFERENCES': {
+      const scopeChanged =
+        action.patch.routineScope !== undefined &&
+        action.patch.routineScope !== state.preferences.routineScope;
       return {
         ...state,
         preferences: mergePreferences(state.preferences, action.patch),
+        dayRequirements:
+          scopeChanged && action.dateKey
+            ? recordPastRequirements(state, action.dateKey)
+            : state.dayRequirements,
       };
     }
 
@@ -433,6 +476,7 @@ export function dermaReducer(state: DermaState, action: DermaAction): DermaState
         ...withCategory,
         products: [...state.products, action.product],
         routineOrder,
+        dayRequirements: recordPastRequirements(state, action.dateKey),
       };
       return reconcileRoutineLogs(nextState, action.dateKey, action.now);
     }
@@ -454,12 +498,16 @@ export function dermaReducer(state: DermaState, action: DermaAction): DermaState
         action.orderHints,
         existing,
       );
+      // Editing an example product turns it into the user's own product.
+      const updatedProduct: Product = { ...action.product };
+      delete updatedProduct.isExample;
       const nextState: DermaState = {
         ...withCategory,
         products: state.products.map((product) =>
-          product.id === action.product.id ? action.product : product,
+          product.id === action.product.id ? updatedProduct : product,
         ),
         routineOrder,
+        dayRequirements: recordPastRequirements(state, action.dateKey),
       };
       return reconcileRoutineLogs(nextState, action.dateKey, action.now);
     }
@@ -473,6 +521,26 @@ export function dermaReducer(state: DermaState, action: DermaAction): DermaState
           am: (state.routineOrder.am ?? []).filter((id) => id !== action.id),
           pm: (state.routineOrder.pm ?? []).filter((id) => id !== action.id),
         },
+        examplesDismissed: true,
+        dayRequirements: recordPastRequirements(state, action.dateKey),
+      };
+      return reconcileRoutineLogs(nextState, action.dateKey, action.now);
+    }
+
+    case 'REMOVE_EXAMPLES': {
+      const exampleIds = new Set(
+        state.products.filter((product) => product.isExample).map((product) => product.id),
+      );
+      if (exampleIds.size === 0) return state;
+      const nextState: DermaState = {
+        ...state,
+        products: state.products.filter((product) => !product.isExample),
+        routineOrder: {
+          am: (state.routineOrder.am ?? []).filter((id) => !exampleIds.has(id)),
+          pm: (state.routineOrder.pm ?? []).filter((id) => !exampleIds.has(id)),
+        },
+        examplesDismissed: true,
+        dayRequirements: recordPastRequirements(state, action.dateKey),
       };
       return reconcileRoutineLogs(nextState, action.dateKey, action.now);
     }

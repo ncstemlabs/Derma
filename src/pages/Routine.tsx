@@ -320,6 +320,9 @@ export function Routine() {
                         <span className="step-copy">
                           <span className="step-name-row">
                             <span className="step-name">{product.name}</span>
+                            {product.isExample ? (
+                              <span className="step-example-tag">Example</span>
+                            ) : null}
                             {product.brand ? (
                               <span className="step-brand">{product.brand}</span>
                             ) : null}

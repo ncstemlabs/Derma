@@ -466,7 +466,7 @@ export function Onboarding() {
                 </h2>
                 <p className="onboarding-step-text">
                   Consistency looks different for everyone. Choose a daily or weekly goal, and
-                  remember: one missed day never breaks your streak.
+                  know that streak freezes are there to cover a missed day.
                 </p>
 
                 <div className="goal-options" role="group" aria-label="Consistency goal type">
@@ -556,8 +556,8 @@ export function Onboarding() {
                       <Sparkles size={18} aria-hidden="true" />
                     </span>
                     <p>
-                      Your goal: <strong>Every day</strong>. A single missed day is protected,
-                      so a small slip never wipes out your progress.
+                      Your goal: <strong>Every day</strong>. A missed scheduled day uses a streak
+                      freeze automatically, so a small slip never wipes out your progress.
                     </p>
                   </div>
                 )}
@@ -641,7 +641,8 @@ export function Onboarding() {
                       You&apos;re all set, {trimmedName || 'friend'}.
                     </span>
                     <span className="onboarding-summary-sub">
-                      Add your own products next, then start your first ritual.
+                      We added an example routine to your shelf. Edit it or replace it with
+                      your own products anytime.
                     </span>
                   </div>
                   <div className="onboarding-summary-chips">

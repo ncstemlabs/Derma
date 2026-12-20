@@ -31,6 +31,8 @@ export interface Product {
   notes: string;
   /** Days each routine uses this product. Missing or all 7 days means every day. */
   schedule?: RoutineSchedule;
+  /** True for the removable example routine that new accounts start with. */
+  isExample?: boolean;
   createdAt: string;
   updatedAt: string;
 }
@@ -124,10 +126,14 @@ export interface DermaState {
   products: Product[];
   routineOrder: RoutineOrder;
   days: Record<string, DayLog>;
+  /** Saved required-day answers for past dates so schedule edits never rewrite freeze history. */
+  dayRequirements: Record<string, boolean>;
   xpEvents: XpEvent[];
   journal: JournalEntry[];
   /** Achievement id mapped to the ISO timestamp when it was unlocked. */
   achievements: Record<string, string>;
   celebratedLevel: number;
   celebratedMilestones: number[];
+  /** True once the user deletes a product or removes the example routine. */
+  examplesDismissed: boolean;
 }

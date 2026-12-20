@@ -937,3 +937,94 @@
     padding-top: 13px;
   }
 }
+
+/* ---------- Example routine notice ---------- */
+
+.example-inline-note {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px 10px;
+  padding: 10px 13px;
+  margin-bottom: 14px;
+  border-radius: 15px;
+  border: 1px solid var(--example-border);
+  background: var(--example-bg);
+  font-size: 12.5px;
+  color: var(--text-secondary);
+}
+
+.example-inline-icon {
+  width: 28px;
+  height: 28px;
+  border-radius: 9px;
+  display: grid;
+  place-items: center;
+  flex: none;
+  background: var(--surface);
+  color: var(--gold-strong);
+  border: 1px solid var(--example-border);
+}
+
+.example-inline-note p {
+  flex: 1 1 240px;
+  min-width: 0;
+  margin: 0;
+  line-height: 1.45;
+}
+
+.example-inline-note strong {
+  color: var(--text);
+  font-weight: 640;
+}
+
+.example-inline-note .text-link {
+  flex: none;
+  font-size: 12px;
+}
+
+/* ---------- Streak freeze chip ---------- */
+
+.streak-freeze-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 6px 10px;
+  margin-top: 10px;
+  padding-top: 10px;
+  border-top: 1px solid var(--border);
+}
+
+.streak-freeze-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 4px 9px;
+  border-radius: 999px;
+  background: var(--freeze-soft);
+  color: var(--freeze-strong);
+  border: 1px solid var(--freeze-border);
+  font-size: 11.5px;
+  font-weight: 620;
+  line-height: 1.25;
+  white-space: nowrap;
+}
+
+.streak-freeze-chip svg {
+  flex: none;
+}
+
+.streak-freeze-row .text-link {
+  font-size: 12px;
+}
+
+.streak-day.is-frozen .streak-day-dot {
+  background: var(--freeze-soft);
+  border-color: var(--freeze-border);
+  color: var(--freeze-strong);
+}
+
+.streak-day.is-frozen .streak-day-label {
+  color: var(--freeze-strong);
+}

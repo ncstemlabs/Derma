@@ -1,7 +1,6 @@
 import { getActiveRoutines } from './catalog';
 import {
   addDays,
-  diffDays,
   getTodayKey,
   getWeekdayNumber,
   getWeekKeys,
@@ -17,6 +16,9 @@ import type {
 
 export const STEP_XP = 5;
 export const ROUTINE_BONUS_XP = 25;
+export const STARTING_STREAK_FREEZES = 2;
+export const MAX_STREAK_FREEZES = 3;
+export const FREEZE_EARN_INTERVAL = 7;
 
 export const STREAK_MILESTONES = [3, 7, 14, 30, 60, 100] as const;
 
@@ -200,16 +202,22 @@ export function getRoutineProducts(
 }
 
 /**
- * Returns a predicate for days that ask for a routine. Rest days (weekdays
- * with no scheduled products) return false so they never break a streak or
- * count against the weekly goal. Before any products exist, every day counts.
+ * Returns a predicate for days that ask for a routine. Saved history wins for
+ * past dates, so editing a schedule or removing a product never changes
+ * freeze usage that was already decided. Unrecorded dates use the current
+ * setup; without scheduled steps there is nothing to miss, so they are rest
+ * days. Rest days never break a streak or count against the weekly goal.
  */
 export function getRequiredDayChecker(state: DermaState): (dateKey: string) => boolean {
+  const recorded = state.dayRequirements ?? {};
   const activeRoutines = getActiveRoutines(state.preferences.routineScope);
   const hasSetup = activeRoutines.some((slot) => getRoutineProducts(state, slot).length > 0);
-  if (!hasSetup) return () => true;
-  return (dateKey: string) =>
-    activeRoutines.some((slot) => getRoutineProducts(state, slot, dateKey).length > 0);
+  return (dateKey: string) => {
+    const saved = recorded[dateKey];
+    if (typeof saved === 'boolean') return saved;
+    if (!hasSetup) return false;
+    return activeRoutines.some((slot) => getRoutineProducts(state, slot, dateKey).length > 0);
+  };
 }
 
 export interface RoutineTodayInfo {
@@ -269,62 +277,116 @@ export interface StreakInfo {
   longest: number;
 }
 
+export interface StreakFreezeStatus extends StreakInfo {
+  /** Freezes available right now. */
+  bank: number;
+  maxBank: number;
+  /** Extra freezes earned from 7-day streak blocks (not counting the starting two). */
+  earned: number;
+  /** Freezes used automatically on missed scheduled days. */
+  used: number;
+  /** Missed scheduled days that were covered by a freeze, oldest first. */
+  usedDates: string[];
+  /** Days where a 7-day streak block earned an extra freeze. */
+  earnedDates: string[];
+  bankFull: boolean;
+  /** Streak length (active days) at which the next freeze can be earned. */
+  nextFreezeAtStreak: number;
+  /** Active streak days still needed for the next freeze. */
+  daysToNextFreeze: number;
+}
+
+function emptyFreezeStatus(): StreakFreezeStatus {
+  return {
+    current: 0,
+    longest: 0,
+    bank: STARTING_STREAK_FREEZES,
+    maxBank: MAX_STREAK_FREEZES,
+    earned: 0,
+    used: 0,
+    usedDates: [],
+    earnedDates: [],
+    bankFull: false,
+    nextFreezeAtStreak: FREEZE_EARN_INTERVAL,
+    daysToNextFreeze: FREEZE_EARN_INTERVAL,
+  };
+}
+
 /**
- * A completed day counts toward the streak. One missed required day between
- * completed days is protected, so a single gap keeps the chain. Two missed
- * required days in a row end the streak. Rest days (no scheduled steps) are
- * skipped and never count as missed. Today is never counted against the user
- * before it is over.
+ * Simulates the streak one calendar day at a time so freezes and milestones
+ * stay in step with the completion history.
+ *
+ * - An active day (any completed routine) grows the streak by one.
+ * - A missed scheduled day uses one freeze automatically. If no freeze is
+ *   left, the current streak resets to zero.
+ * - Rest days (no scheduled steps) are skipped and never use a freeze.
+ * - Today is never counted as missed before the day is over.
+ * - Reaching a 7-day block with room in the bank earns one extra freeze.
  */
+export function computeStreakStatus(
+  activeDayKeys: string[],
+  todayKey: string,
+  isRequiredDay: (dateKey: string) => boolean = () => true,
+): StreakFreezeStatus {
+  const activeDays = Array.from(
+    new Set(activeDayKeys.filter((key) => isValidDateKey(key) && key <= todayKey)),
+  ).sort();
+  if (activeDays.length === 0) return emptyFreezeStatus();
+
+  const activeSet = new Set(activeDays);
+  let bank = STARTING_STREAK_FREEZES;
+  let earned = 0;
+  let used = 0;
+  const usedDates: string[] = [];
+  const earnedDates: string[] = [];
+  let current = 0;
+  let longest = 0;
+
+  let cursor = activeDays[0];
+  while (cursor <= todayKey) {
+    if (activeSet.has(cursor)) {
+      current += 1;
+      if (current > longest) longest = current;
+      if (current % FREEZE_EARN_INTERVAL === 0 && bank < MAX_STREAK_FREEZES) {
+        bank += 1;
+        earned += 1;
+        earnedDates.push(cursor);
+      }
+    } else if (cursor !== todayKey && isRequiredDay(cursor)) {
+      if (bank > 0) {
+        bank -= 1;
+        used += 1;
+        usedDates.push(cursor);
+      } else {
+        current = 0;
+      }
+    }
+    cursor = addDays(cursor, 1);
+  }
+
+  const nextFreezeAtStreak = (Math.floor(current / FREEZE_EARN_INTERVAL) + 1) * FREEZE_EARN_INTERVAL;
+  return {
+    current,
+    longest,
+    bank,
+    maxBank: MAX_STREAK_FREEZES,
+    earned,
+    used,
+    usedDates,
+    earnedDates,
+    bankFull: bank >= MAX_STREAK_FREEZES,
+    nextFreezeAtStreak,
+    daysToNextFreeze: nextFreezeAtStreak - current,
+  };
+}
+
 export function computeStreaks(
   activeDayKeys: string[],
   todayKey: string,
   isRequiredDay: (dateKey: string) => boolean = () => true,
 ): StreakInfo {
-  const days = Array.from(new Set(activeDayKeys))
-    .filter((key) => isValidDateKey(key) && key <= todayKey)
-    .sort();
-  if (days.length === 0) return { current: 0, longest: 0 };
-
-  // Count required days strictly between two dates, skipping rest days.
-  const missedBetween = (fromKey: string, toKey: string): number => {
-    if (diffDays(fromKey, toKey) <= 1) return 0;
-    let missed = 0;
-    let cursor = addDays(fromKey, 1);
-    while (cursor < toKey) {
-      if (isRequiredDay(cursor)) missed += 1;
-      cursor = addDays(cursor, 1);
-    }
-    return missed;
-  };
-
-  let longest = 1;
-  let run = 1;
-  for (let i = 1; i < days.length; i += 1) {
-    if (missedBetween(days[i - 1], days[i]) <= 1) {
-      run += 1;
-    } else {
-      run = 1;
-    }
-    if (run > longest) longest = run;
-  }
-
-  const last = days[days.length - 1];
-  if (missedBetween(last, todayKey) > 1) {
-    return { current: 0, longest };
-  }
-
-  let current = 1;
-  let cursor = last;
-  for (let i = days.length - 2; i >= 0; i -= 1) {
-    if (missedBetween(days[i], cursor) <= 1) {
-      current += 1;
-      cursor = days[i];
-    } else {
-      break;
-    }
-  }
-  return { current, longest };
+  const status = computeStreakStatus(activeDayKeys, todayKey, isRequiredDay);
+  return { current: status.current, longest: status.longest };
 }
 
 export function countCompletedRoutines(state: DermaState): number {
@@ -513,7 +575,7 @@ export const ACHIEVEMENTS: AchievementDef[] = [
   {
     id: 'streak-3',
     title: '3-Day Consistency',
-    description: 'Complete a routine on three days. One missed day is okay.',
+    description: 'Reach a 3-day streak. Streak freezes can cover a missed day.',
     icon: 'flame',
     target: 3,
     order: 2,
@@ -631,8 +693,10 @@ export function achievementProgressValue(
 export function getAchievementViews(
   state: DermaState,
   todayKey: string = getTodayKey(),
+  streakInfo?: StreakInfo,
 ): AchievementView[] {
-  const streaks = computeStreaks(getActiveDayKeys(state), todayKey, getRequiredDayChecker(state));
+  const streaks =
+    streakInfo ?? computeStreaks(getActiveDayKeys(state), todayKey, getRequiredDayChecker(state));
   const context: AchievementContext = {
     totalRoutines: countCompletedRoutines(state),
     totalStepsCompleted: countStepEvents(state),
@@ -704,6 +768,7 @@ export interface DerivedStats {
   totalStepsCompleted: number;
   currentStreak: number;
   longestStreak: number;
+  streakStatus: StreakFreezeStatus;
   activeDayKeys: string[];
   quests: DailyQuest[];
   achievements: AchievementView[];
@@ -809,7 +874,7 @@ export function deriveStats(state: DermaState, todayKey: string): DerivedStats {
   );
   const totalSteps = routines.reduce((sum, info) => sum + info.total, 0);
   const completedSteps = routines.reduce((sum, info) => sum + info.completedSteps, 0);
-    const completedRoutines = routines.filter((info) => info.complete).length;
+  const completedRoutines = routines.filter((info) => info.complete).length;
   const routinesWithSteps = routines.filter((info) => info.total > 0).length;
 
   const today: TodaySummary = {
@@ -835,8 +900,12 @@ export function deriveStats(state: DermaState, todayKey: string): DerivedStats {
   const week = getWeekSummary(state, todayKey);
   const totalXp = getTotalXp(state);
   const activeDayKeys = getActiveDayKeys(state);
-  const streaks = computeStreaks(activeDayKeys, todayKey, getRequiredDayChecker(state));
-  const achievements = getAchievementViews(state, todayKey);
+  const streakStatus = computeStreakStatus(
+    activeDayKeys,
+    todayKey,
+    getRequiredDayChecker(state),
+  );
+  const achievements = getAchievementViews(state, todayKey, streakStatus);
   return {
     todayKey,
     activeRoutines,
@@ -847,8 +916,9 @@ export function deriveStats(state: DermaState, todayKey: string): DerivedStats {
     totalXp,
     totalRoutines: countCompletedRoutines(state),
     totalStepsCompleted: countStepEvents(state),
-    currentStreak: streaks.current,
-    longestStreak: streaks.longest,
+    currentStreak: streakStatus.current,
+    longestStreak: streakStatus.longest,
+    streakStatus,
     activeDayKeys,
     quests: buildDailyQuests(state, todayKey),
     achievements,

@@ -308,6 +308,19 @@ ol {
   border: 1px solid var(--border);
 }
 
+.pill--freeze {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  background: var(--freeze-soft);
+  color: var(--freeze-strong);
+  border: 1px solid var(--freeze-border);
+}
+
+.pill--freeze svg {
+  flex: none;
+}
+
 .pill--privacy {
   background: var(--surface);
   color: var(--text-secondary);

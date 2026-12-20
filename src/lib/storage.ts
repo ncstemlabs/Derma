@@ -1,4 +1,4 @@
-import { isValidDateKey, isValidTimeString, normalizeWeekdays } from './dates';
+import { ALL_WEEKDAYS, isValidDateKey, isValidTimeString, normalizeWeekdays } from './dates';
 import { STREAK_MILESTONES, getLevelInfo } from './gamification';
 import type {
   CustomCategory,
@@ -40,12 +40,107 @@ export function createInitialState(now: string = new Date().toISOString()): Derm
     products: [],
     routineOrder: { am: [], pm: [] },
     days: {},
+    dayRequirements: {},
     xpEvents: [],
     journal: [],
     achievements: {},
     celebratedLevel: 1,
     celebratedMilestones: [],
+    examplesDismissed: false,
   };
+}
+
+const EXAMPLE_PRODUCT_IDS = {
+  am: ['example-bp-cleanser', 'example-moisturizer', 'example-spf-35'],
+  pm: ['example-gentle-cleanser', 'example-adapalene'],
+} as const;
+
+/**
+ * A clearly labeled starter routine for new accounts. Every product is
+ * flagged so the shelf can show one clear notice and remove the set in one
+ * click. It is a prompt to customize, not a product catalog.
+ */
+export function createExampleRoutine(now: string): {
+  products: Product[];
+  routineOrder: RoutineOrder;
+} {
+  const make = (
+    id: string,
+    name: string,
+    categoryId: string,
+    routines: RoutineSlot[],
+    notes: string,
+  ): Product => ({
+    id,
+    name,
+    brand: '',
+    categoryId,
+    routines,
+    notes,
+    schedule: {
+      ...(routines.includes('am') ? { am: [...ALL_WEEKDAYS] } : {}),
+      ...(routines.includes('pm') ? { pm: [...ALL_WEEKDAYS] } : {}),
+    },
+    isExample: true,
+    createdAt: now,
+    updatedAt: now,
+  });
+
+  const products: Product[] = [
+    make(
+      'example-bp-cleanser',
+      'Benzoyl Peroxide 4% Cleanser',
+      'cleanser',
+      ['am'],
+      'Massage a small amount onto damp skin, then rinse well. Start slowly if your skin is new to benzoyl peroxide.',
+    ),
+    make(
+      'example-spf-35',
+      'SPF 35 Cream',
+      'sunscreen',
+      ['am'],
+      'Apply generously as the last step of your morning routine. Reapply if you are outdoors for a long time.',
+    ),
+    make(
+      'example-moisturizer',
+      'Lightweight Non-Comedogenic Moisturizer',
+      'moisturizer',
+      ['am'],
+      'A light layer after cleansing to keep skin comfortable. Non-comedogenic means it is made not to clog pores.',
+    ),
+    make(
+      'example-gentle-cleanser',
+      'Gentle Cleanser',
+      'cleanser',
+      ['pm'],
+      'A mild evening cleanse to remove sunscreen and the day. Pat dry before the next step.',
+    ),
+    make(
+      'example-adapalene',
+      'Adapalene 0.5%',
+      'treatment',
+      ['pm'],
+      'A pea-sized amount after cleansing. Example only: start slowly if you are new to retinoids, and follow the product label or your clinician’s guidance.',
+    ),
+  ];
+
+  return {
+    products,
+    routineOrder: {
+      am: [...EXAMPLE_PRODUCT_IDS.am],
+      pm: [...EXAMPLE_PRODUCT_IDS.pm],
+    },
+  };
+}
+
+/** Single decision point for when an empty shelf gets the example routine. */
+export function getExampleRoutineSeed(
+  products: Product[],
+  examplesDismissed: boolean,
+  now: string,
+): { products: Product[]; routineOrder: RoutineOrder } | null {
+  if (products.length > 0 || examplesDismissed) return null;
+  return createExampleRoutine(now);
 }
 
 type UnknownRecord = Record<string, unknown>;
@@ -151,6 +246,7 @@ function normalizeProducts(raw: unknown, now: string): Product[] {
       routines,
       notes: asString(item.notes).slice(0, 400),
       schedule: normalizeSchedule(item.schedule, routines),
+      ...(item.isExample === true ? { isExample: true } : {}),
       createdAt: asIsoString(item.createdAt, now),
       updatedAt: asIsoString(item.updatedAt, now),
     });
@@ -251,6 +347,15 @@ function normalizeAchievements(raw: unknown, now: string): Record<string, string
   return result;
 }
 
+function normalizeDayRequirements(raw: unknown): Record<string, boolean> {
+  if (!isRecord(raw)) return {};
+  const result: Record<string, boolean> = {};
+  for (const [dateKey, value] of Object.entries(raw)) {
+    if (isValidDateKey(dateKey) && typeof value === 'boolean') result[dateKey] = value;
+  }
+  return result;
+}
+
 /** Normalizes any stored or imported-looking value into a valid DermaState. */
 export function normalizeState(raw: unknown, now: string = new Date().toISOString()): DermaState {
   const base = createInitialState(now);
@@ -264,7 +369,13 @@ export function normalizeState(raw: unknown, now: string = new Date().toISOStrin
   };
 
   const customCategories = normalizeCustomCategories(raw.customCategories);
-  const products = normalizeProducts(raw.products, now);
+  const normalizedProducts = normalizeProducts(raw.products, now);
+  const examplesDismissed = raw.examplesDismissed === true;
+  // New or older empty shelves start with the removable example routine once.
+  const exampleRoutine = profile.onboardingComplete
+    ? getExampleRoutineSeed(normalizedProducts, examplesDismissed, now)
+    : null;
+  const products = exampleRoutine ? exampleRoutine.products : normalizedProducts;
   const rawOrder = raw.routineOrder as UnknownRecord | undefined;
   const normalizedOrder = normalizeRoutineOrder(rawOrder);
   const productIds = new Set(products.map((product) => product.id));
@@ -275,7 +386,9 @@ export function normalizeState(raw: unknown, now: string = new Date().toISOStrin
         products.some((product) => product.id === id && product.routines.includes(slot)) &&
         list.indexOf(id) === index,
     );
-  const routineOrder: RoutineOrder = { am: cleanOrder('am'), pm: cleanOrder('pm') };
+  const routineOrder: RoutineOrder = exampleRoutine
+    ? exampleRoutine.routineOrder
+    : { am: cleanOrder('am'), pm: cleanOrder('pm') };
 
   const viewed: DermaState = {
     version: 1,
@@ -285,11 +398,13 @@ export function normalizeState(raw: unknown, now: string = new Date().toISOStrin
     products,
     routineOrder,
     days: normalizeDays(raw.days),
+    dayRequirements: normalizeDayRequirements(raw.dayRequirements),
     xpEvents: normalizeXpEvents(raw.xpEvents, now),
     journal: normalizeJournal(raw.journal, now),
     achievements: normalizeAchievements(raw.achievements, now),
     celebratedLevel: 1,
     celebratedMilestones: [],
+    examplesDismissed,
   };
 
   const totalXp = viewed.xpEvents.reduce((sum, event) => sum + event.amount, 0);

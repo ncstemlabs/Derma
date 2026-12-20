@@ -80,6 +80,7 @@ interface DermaContextValue {
   addProduct: (input: ProductInput) => Product | null;
   updateProduct: (id: string, input: ProductInput) => boolean;
   deleteProduct: (id: string) => void;
+  removeExamples: () => void;
   moveProduct: (slot: RoutineSlot, id: string, direction: -1 | 1) => void;
   reorderProduct: (slot: RoutineSlot, id: string, targetId: string) => void;
   toggleStep: (slot: RoutineSlot, productId: string) => ToggleResult;
@@ -341,7 +342,8 @@ export function DermaProvider({ children }: { children: ReactNode }) {
   );
 
   const updatePreferences = useCallback(
-    (patch: PreferencePatch) => dispatchAction({ type: 'UPDATE_PREFERENCES', patch }),
+    (patch: PreferencePatch) =>
+      dispatchAction({ type: 'UPDATE_PREFERENCES', patch, dateKey: todayRef.current }),
     [dispatchAction],
   );
 
@@ -455,6 +457,14 @@ export function DermaProvider({ children }: { children: ReactNode }) {
     },
     [dispatchAction],
   );
+
+  const removeExamples = useCallback(() => {
+    dispatchAction({
+      type: 'REMOVE_EXAMPLES',
+      dateKey: todayRef.current,
+      now: new Date().toISOString(),
+    });
+  }, [dispatchAction]);
 
   const moveProduct = useCallback(
     (slot: RoutineSlot, id: string, direction: -1 | 1) => {
@@ -614,6 +624,7 @@ export function DermaProvider({ children }: { children: ReactNode }) {
     addProduct,
     updateProduct,
     deleteProduct,
+    removeExamples,
     moveProduct,
     reorderProduct,
     toggleStep,

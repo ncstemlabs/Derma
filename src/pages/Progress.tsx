@@ -6,6 +6,7 @@ import {
   ChevronRight,
   Flame,
   Lock,
+  Snowflake,
   Sparkles,
   Trophy,
   Zap,
@@ -18,6 +19,7 @@ import {
   addDays,
   firstWeekdayOffset,
   formatLongDate,
+  formatMediumDate,
   formatMonthYear,
   formatShortDate,
   formatWeekRange,
@@ -27,6 +29,8 @@ import {
   toDateKey,
 } from '../lib/dates';
 import {
+  FREEZE_EARN_INTERVAL,
+  STARTING_STREAK_FREEZES,
   getRoutineCompletionForWeek,
   getRoutineProducts,
   getStreakMilestoneState,
@@ -103,6 +107,9 @@ export function Progress() {
   const selectedDayHasAnyLog = Boolean(
     selectedLog?.am || selectedLog?.pm || (selectedLog?.questClaims && Object.keys(selectedLog.questClaims).length > 0),
   );
+  const streakStatus = stats.streakStatus;
+  const freezeUsedDates = useMemo(() => new Set(streakStatus.usedDates), [streakStatus.usedDates]);
+  const selectedIsFrozen = freezeUsedDates.has(selectedDay) && !selectedHasActivity;
 
   const changeMonth = (delta: number) => {
     const target = new Date(viewYear, viewMonth + delta, 1, 12);
@@ -134,6 +141,15 @@ export function Progress() {
     .map((week) => `${week.isCurrent ? 'this week' : formatShortDate(week.startKey)} ${week.percent}%`)
     .join(', ')}.`;
   const level = stats.level;
+  const bank = streakStatus.bank;
+  const maxBank = streakStatus.maxBank;
+  const daysIntoFreezeBlock = streakStatus.bankFull
+    ? FREEZE_EARN_INTERVAL
+    : FREEZE_EARN_INTERVAL - streakStatus.daysToNextFreeze;
+  const freezeProgressPercent = Math.round(
+    (daysIntoFreezeBlock / FREEZE_EARN_INTERVAL) * 100,
+  );
+  const recentFreezeUses = [...streakStatus.usedDates].reverse();
 
   return (
     <div className="progress-page">
@@ -157,7 +173,9 @@ export function Progress() {
             </span>
             <span className="stat-unit">{stats.currentStreak === 1 ? 'day' : 'days'}</span>
           </div>
-          <p className="stat-note">One missed day is always protected.</p>
+          <p className="stat-note">
+            {bank} of {maxBank} freezes ready.
+          </p>
         </section>
 
         <section className="card stat-card" aria-label="Longest streak">
@@ -210,6 +228,155 @@ export function Progress() {
           </p>
         </section>
       </div>
+
+      <section
+        className="card streak-protection"
+        id="streak-protection"
+        aria-labelledby="streak-protection-title"
+      >
+        <div className="freeze-main">
+          <div className="freeze-head">
+            <span className="freeze-emblem" aria-hidden="true">
+              <Snowflake size={20} />
+            </span>
+            <div className="freeze-head-copy">
+              <span className="eyebrow">Streak</span>
+              <h2 id="streak-protection-title" className="section-title">
+                Streak protection
+              </h2>
+            </div>
+            <span className={`pill ${bank > 0 ? 'pill--freeze' : 'pill--soft'}`}>
+              {bank} of {maxBank} ready
+            </span>
+          </div>
+          <p className="freeze-lead">
+            Life happens. A streak freeze quietly covers one missed scheduled day, so a
+            rough day does not wipe out your progress. Freezes are used automatically.
+          </p>
+
+          <div
+            className="freeze-bank"
+            role="group"
+            aria-label={`${bank} of ${maxBank} streak freezes ready`}
+          >
+            <div className="freeze-slots" aria-hidden="true">
+              {Array.from({ length: maxBank }, (_, index) => (
+                <span
+                  key={index}
+                  className={`freeze-slot ${index < bank ? 'is-ready' : ''}`}
+                >
+                  <Snowflake size={19} strokeWidth={2.2} />
+                </span>
+              ))}
+            </div>
+            <div className="freeze-bank-copy">
+              <strong>
+                {bank} {bank === 1 ? 'freeze' : 'freezes'} ready
+              </strong>
+              <span>
+                {bank === 0
+                  ? 'Earn one on your next 7-day streak.'
+                  : bank >= maxBank
+                    ? 'Your bank is full. Use one, then 7 streak days earn it back.'
+                    : 'Each freeze covers one missed scheduled day.'}
+              </span>
+            </div>
+          </div>
+
+          <div className="freeze-progress">
+            <div className="freeze-progress-head">
+              <span>
+                {streakStatus.bankFull
+                  ? 'Freeze bank full'
+                  : `Next freeze in ${streakStatus.daysToNextFreeze} streak ${
+                      streakStatus.daysToNextFreeze === 1 ? 'day' : 'days'
+                    }`}
+              </span>
+              <span>
+                {streakStatus.bankFull
+                  ? `${bank} of ${maxBank} held`
+                  : `${daysIntoFreezeBlock} of ${FREEZE_EARN_INTERVAL} streak days`}
+              </span>
+            </div>
+            <div
+              className="progress-bar progress-bar--thin freeze-bar"
+              role="progressbar"
+              aria-label="Progress to next streak freeze"
+              aria-valuemin={0}
+              aria-valuemax={100}
+              aria-valuenow={freezeProgressPercent}
+            >
+              <span
+                className={`progress-bar-fill freeze-bar-fill ${
+                  streakStatus.bankFull ? 'is-full' : ''
+                }`}
+                style={{ width: `${freezeProgressPercent}%` }}
+              />
+            </div>
+            <p className="freeze-progress-note">
+              {streakStatus.bankFull
+                ? 'Your freezes are safe in the bank. Once you use one, 7 streak days can earn a replacement.'
+                : streakStatus.current === 0
+                  ? 'Complete a routine to start or restart your streak and work toward a new freeze.'
+                  : `Reach a ${streakStatus.nextFreezeAtStreak}-day streak to earn 1 more freeze.`}
+            </p>
+          </div>
+        </div>
+
+        <div className="freeze-side">
+          <div className="freeze-rules">
+            <h3 className="field-label">How freezes work</h3>
+            <ul className="freeze-rule-list">
+              <li>
+                <strong>Start with {STARTING_STREAK_FREEZES} freezes.</strong> Hold up to{' '}
+                {maxBank} at a time.
+              </li>
+              <li>
+                <strong>Missed scheduled day?</strong> One freeze covers it automatically.
+                Rest days never use a freeze.
+              </li>
+              <li>
+                <strong>Build a 7-day streak.</strong> Each 7-day streak block earns 1 more
+                freeze while your bank has room.
+              </li>
+            </ul>
+          </div>
+          <div className="freeze-history">
+            <div className="freeze-history-head">
+              <h3 className="field-label">Freeze history</h3>
+              <span className="pill pill--soft">{streakStatus.used} used</span>
+            </div>
+            {recentFreezeUses.length === 0 ? (
+              <p className="freeze-history-empty">
+                No freezes used yet. Your streak has stayed steady all on its own.
+              </p>
+            ) : (
+              <>
+                <ul className="freeze-history-list">
+                  {recentFreezeUses.slice(0, 5).map((key) => (
+                    <li key={key} className="freeze-history-chip">
+                      <Snowflake size={12} aria-hidden="true" />
+                      {formatMediumDate(key)}
+                    </li>
+                  ))}
+                </ul>
+                <p className="freeze-history-note">
+                  {recentFreezeUses.length > 5
+                    ? `Latest 5 of ${recentFreezeUses.length} covered days.`
+                    : recentFreezeUses.length === 1
+                      ? 'A freeze covered this missed day so the streak stayed safe.'
+                      : 'Each of these missed days was covered by a freeze.'}
+                  {streakStatus.earned > 0
+                    ? ` ${streakStatus.earned} ${
+                        streakStatus.earned === 1 ? 'freeze' : 'freezes'
+                      } earned from streaks so far.`
+                    : ''}
+                </p>
+              </>
+            )}
+          </div>
+        </div>
+      </section>
 
       <div className="progress-grid">
         <section className="card calendar-card" aria-labelledby="calendar-title">
@@ -281,6 +448,7 @@ export function Progress() {
                 const isToday = key === todayKey;
                 const isFuture = key > todayKey;
                 const isSelected = key === selectedDay;
+                const isFrozen = freezeUsedDates.has(key) && !hasActivity;
 
                 if (isFuture) {
                   return (
@@ -295,6 +463,7 @@ export function Progress() {
                 }
 
                 const parts = [formatLongDate(key)];
+                if (isFrozen) parts.push('covered by streak freeze');
                 if (!hasScheduleSetup || amExpected) {
                   parts.push(amDone ? 'morning routine completed' : 'morning routine not completed');
                 } else if (!amDone) {
@@ -314,17 +483,23 @@ export function Progress() {
                     type="button"
                     className={`cal-day ${hasActivity ? 'has-activity' : ''} ${
                       amDone && pmDone ? 'both-done' : ''
-                    } ${isRestDay ? 'is-rest' : ''} ${isToday ? 'is-today' : ''} ${
-                      isSelected ? 'is-selected' : ''
-                    }`}
+                    } ${isRestDay ? 'is-rest' : ''} ${isFrozen ? 'is-frozen' : ''} ${
+                      isToday ? 'is-today' : ''
+                    } ${isSelected ? 'is-selected' : ''}`}
                     aria-label={parts.join(', ')}
                     aria-pressed={isSelected}
                     onClick={() => setSelectedDay(key)}
                   >
                     <span className="cal-day-number">{dayNumber}</span>
                     <span className="cal-day-dots" aria-hidden="true">
-                      {amDone ? <i className="cal-dot cal-dot--am" /> : null}
-                      {pmDone ? <i className="cal-dot cal-dot--pm" /> : null}
+                      {isFrozen ? (
+                        <Snowflake size={11} strokeWidth={2.4} className="cal-freeze-icon" />
+                      ) : (
+                        <>
+                          {amDone ? <i className="cal-dot cal-dot--am" /> : null}
+                          {pmDone ? <i className="cal-dot cal-dot--pm" /> : null}
+                        </>
+                      )}
                     </span>
                   </button>
                 );
@@ -341,8 +516,12 @@ export function Progress() {
               <i className="cal-dot cal-dot--pm" aria-hidden="true" />
               Evening completed
             </span>
+            <span className="legend-item legend-item--freeze">
+              <Snowflake size={12} aria-hidden="true" />
+              Freeze used
+            </span>
             <span className="legend-item legend-item--grace">
-              One missed day is protected
+              Missed days use a freeze automatically
             </span>
           </div>
 
@@ -354,9 +533,17 @@ export function Progress() {
                 </span>
                 <h3 className="cal-detail-title">{formatLongDate(selectedDay)}</h3>
               </div>
-              <span className="pill pill--soft">
-                {selectedXp > 0 ? `+${selectedXp} XP` : '0 XP'}
-              </span>
+              <div className="cal-detail-pills">
+                {selectedIsFrozen ? (
+                  <span className="pill pill--freeze">
+                    <Snowflake size={12} aria-hidden="true" />
+                    Freeze used
+                  </span>
+                ) : null}
+                <span className="pill pill--soft">
+                  {selectedXp > 0 ? `+${selectedXp} XP` : '0 XP'}
+                </span>
+              </div>
             </div>
             <div className="cal-detail-routines">
               {detailSlots.map((slot) => {
@@ -409,9 +596,11 @@ export function Progress() {
                   : hasScheduleSetup &&
                       activeRoutines.every((slot) => !isScheduledFor(slot, selectedDay))
                     ? 'No steps were scheduled on this day. Rest is part of the rhythm too.'
-                    : selectedDayHasAnyLog
-                      ? 'A little progress was logged here, but no routine was finished. Every step still counts.'
-                      : 'No steps logged on this day. Rest days are part of the rhythm too.'}
+                    : selectedIsFrozen
+                      ? 'A streak freeze covered this day, so your streak stayed safe. Freezes are used automatically on missed scheduled days.'
+                      : selectedDayHasAnyLog
+                        ? 'A little progress was logged here, but no routine was finished. Every step still counts.'
+                        : 'No steps logged on this day. Rest days are part of the rhythm too.'}
               </p>
             ) : null}
           </div>

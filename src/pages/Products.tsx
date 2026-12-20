@@ -10,6 +10,7 @@ import {
   Pencil,
   Plus,
   Search,
+  Sparkles,
   Trash2,
   X,
 } from 'lucide-react';
@@ -32,7 +33,7 @@ import { useDerma } from '../state/DermaContext';
 type ShelfFilter = 'all' | RoutineSlot;
 
 export function Products() {
-  const { state, deleteProduct, moveProduct, reorderProduct } = useDerma();
+  const { state, todayKey, deleteProduct, removeExamples, moveProduct, reorderProduct } = useDerma();
   const { pushToast } = useToast();
   const [searchParams, setSearchParams] = useSearchParams();
 
@@ -91,6 +92,27 @@ export function Products() {
     deleteProduct(deletingProduct.id);
     setDeletingProduct(null);
     pushToast('Product removed from your shelf', { tone: 'info', detail: removedName });
+  };
+
+  const exampleCount = state.products.filter((product) => product.isExample).length;
+  const hasOwnProducts = state.products.some((product) => !product.isExample);
+
+  const handleRemoveExamples = () => {
+    if (exampleCount === 0) return;
+    const keepsTodayXp = state.xpEvents.some(
+      (event) => event.dateKey === todayKey && (event.kind === 'step' || event.kind === 'bonus'),
+    );
+    removeExamples();
+    pushToast('Example products removed', {
+      tone: 'info',
+      detail: `${hasOwnProducts ? 'Your own products are still on your shelf.' : 'Your shelf is ready for your own products.'}${
+        keepsTodayXp ? ' XP you already earned today stays in your history.' : ''
+      }`,
+    });
+    if (!hasOwnProducts) {
+      // One click deletes the example set and opens the form for the user's own product.
+      openAdd();
+    }
   };
 
   const visibleProducts = useMemo(() => {
@@ -158,6 +180,38 @@ export function Products() {
           </div>
         }
       />
+
+      {exampleCount > 0 ? (
+        <section className="example-banner" aria-labelledby="example-banner-title">
+          <span className="example-banner-icon" aria-hidden="true">
+            <Sparkles size={21} />
+          </span>
+          <div className="example-banner-copy">
+            <span className="example-banner-eyebrow">Example routine</span>
+            <h2 id="example-banner-title" className="example-banner-title">
+              This is an example shelf.
+            </h2>
+            <p className="example-banner-text">
+              {hasOwnProducts
+                ? `You still have ${exampleCount} example ${
+                    exampleCount === 1 ? 'product' : 'products'
+                  } on your shelf. Edit them to make them yours, or delete them and keep only your own products.`
+                : 'We added a starter routine so you can see how Derma works: Benzoyl Peroxide 4% Cleanser, a lightweight non-comedogenic moisturizer, and SPF 35 Cream in the morning; Gentle Cleanser and Adapalene 0.5% at night. Edit any product, or click below to delete the example and replace it with your own.'}
+            </p>
+            <p className="example-banner-note">
+              Example only — not medical advice. Your real products can be anything you use.
+            </p>
+          </div>
+          <button
+            type="button"
+            className="btn btn-primary example-banner-btn"
+            onClick={handleRemoveExamples}
+          >
+            <Trash2 size={16} aria-hidden="true" />
+            {hasOwnProducts ? 'Delete example products' : 'Delete example & add my own'}
+          </button>
+        </section>
+      ) : null}
 
       {!hasAnyProducts ? (
         <div className="card products-empty-card">
@@ -287,11 +341,21 @@ export function Products() {
                     </div>
 
                     <div className="product-card-copy">
-                      <span className="product-category">{categoryName}</span>
+                      <div className="product-category-row">
+                        <span className="product-category">{categoryName}</span>
+                        {product.isExample ? (
+                          <span className="example-chip">
+                            <Sparkles size={11} aria-hidden="true" />
+                            Example
+                          </span>
+                        ) : null}
+                      </div>
                       <h3 className="product-name">{product.name}</h3>
-                      <p className={`product-brand ${product.brand ? '' : 'is-empty'}`}>
-                        {product.brand || 'No brand added'}
-                      </p>
+                      {product.brand || !product.isExample ? (
+                        <p className={`product-brand ${product.brand ? '' : 'is-empty'}`}>
+                          {product.brand || 'No brand added'}
+                        </p>
+                      ) : null}
                     </div>
 
                     <p className={`product-notes ${product.notes ? '' : 'is-empty'}`}>
@@ -429,6 +493,7 @@ export function Products() {
                         <span className="order-item-copy">
                           <span className="order-item-name">{product.name}</span>
                           <span className="order-item-meta">
+                            {product.isExample ? 'Example · ' : ''}
                             {getCategoryName(product.categoryId, state.customCategories)}
                             {product.brand ? ` · ${product.brand}` : ''} ·{' '}
                             {formatScheduleDays(product.schedule?.[slot])}

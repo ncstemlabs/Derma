@@ -64,6 +64,15 @@
   --danger-soft: #f8e4e0;
   --danger-border: rgba(179, 76, 64, 0.32);
 
+  --example-bg: linear-gradient(135deg, #fbf3e3 0%, #fffdf8 58%, #f6f1e6 100%);
+  --example-border: rgba(197, 154, 85, 0.3);
+  --freeze: #4f8199;
+  --freeze-soft: #e8f2f6;
+  --freeze-strong: #2f6279;
+  --freeze-border: rgba(79, 129, 153, 0.24);
+  --freeze-card-bg: linear-gradient(140deg, #f1f7f9 0%, #ffffff 56%);
+  --freeze-fill: linear-gradient(135deg, #86b8cc 0%, #4f8199 100%);
+
   --hero-gradient: linear-gradient(135deg, #edf3e8 0%, #e3ecde 48%, #f5ecdf 100%);
   --hero-border: rgba(110, 138, 104, 0.2);
   --quick-bg: rgba(255, 255, 255, 0.72);
@@ -137,6 +146,15 @@
   --danger: #e07a6e;
   --danger-soft: #2e1e1b;
   --danger-border: rgba(224, 122, 110, 0.32);
+
+  --example-bg: linear-gradient(135deg, #241f15 0%, #151a16 100%);
+  --example-border: rgba(217, 178, 111, 0.24);
+  --freeze: #82b1c5;
+  --freeze-soft: rgba(126, 176, 197, 0.14);
+  --freeze-strong: #a9d2e2;
+  --freeze-border: rgba(132, 177, 197, 0.28);
+  --freeze-card-bg: linear-gradient(140deg, #152227 0%, #151a16 58%);
+  --freeze-fill: linear-gradient(135deg, #7fb0c4 0%, #4f8199 100%);
 
   --hero-gradient: linear-gradient(135deg, #16231b 0%, #1c2c21 48%, #29231a 100%);
   --hero-border: rgba(155, 182, 151, 0.16);
